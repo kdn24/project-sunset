@@ -1,0 +1,33 @@
+@font-face {
+  font-family: "Junegull";
+  src: url("./assets/JUNEGULL.TTF");
+}
+
+* {
+  font-family: "Junegull";
+}
+
+* h1,
+h2,
+h3,
+p,
+.nav-links {
+  color: rgb(186, 186, 200);
+}
+
+html {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-image: url("https://static.vecteezy.com/system/resources/previews/004/686/539/original/sunset-gradient-background-sunset-backdrop-vector.jpg");
+  background-repeat: no-repeat;
+  background-size: 100svw 150lvh;
+  margin: 0;
+  font-size: 1.7rem;
+}
+
+header {
+  background-color: rgb(71, 67, 79);
+}

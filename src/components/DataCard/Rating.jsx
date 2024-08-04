@@ -1,0 +1,218 @@
+import React, { useState, useEffect } from "react";
+import Loader from "../Loader/Loader";
+import "./Rating.css";
+
+function toPercent(value, max) {
+  return Math.round((value / max) * 100);
+}
+
+function calculateRating(rawData, AoD, sunsetHr) {
+  let AOD = Math.round((1 - Math.abs(0.2 - AoD[sunsetHr])) * 100);
+
+  let cloud_cover_low = Math.round(
+    100 - Math.abs(rawData.hourly.cloud_cover_low[sunsetHr] - 20) ** 1.5
+  );
+  let cloud_cover_mid = Math.round(
+    100 - Math.abs(rawData.hourly.cloud_cover_mid[sunsetHr] - 40) ** 1.5
+  );
+  let cloud_cover_high = Math.round(
+    100 - Math.abs(rawData.hourly.cloud_cover_high[sunsetHr] - 50) ** 1.5
+  );
+
+  let visibility = rawData.hourly.visibility[sunsetHr] > 22000 ? 90 : 20;
+
+  let temp_low = toPercent(
+    60 - Math.abs(293 - (rawData.hourly.temperature_800hPa[sunsetHr] + 273)),
+    60
+  );
+  let temp_mid = toPercent(
+    60 - Math.abs(293 - (rawData.hourly.temperature_600hPa[sunsetHr] + 273)),
+    60
+  );
+  let temp_high = toPercent(
+    60 - Math.abs(293 - (rawData.hourly.temperature_400hPa[sunsetHr] + 273)),
+    60
+  );
+
+  let humidity_low =
+    100 - Math.abs(50 - rawData.hourly.relative_humidity_800hPa[sunsetHr]);
+  let humidity_mid =
+    100 - Math.abs(50 - rawData.hourly.relative_humidity_600hPa[sunsetHr]);
+  let humidity_high =
+    100 - Math.abs(50 - rawData.hourly.relative_humidity_400hPa[sunsetHr]);
+
+  let wind_speed_low = toPercent(rawData.hourly.windspeed_800hPa[sunsetHr], 50);
+  let wind_speed_mid = toPercent(rawData.hourly.windspeed_600hPa[sunsetHr], 50);
+  let wind_speed_high = toPercent(
+    rawData.hourly.windspeed_400hPa[sunsetHr],
+    50
+  );
+
+  let normalized_data = [
+    AOD,
+    cloud_cover_low,
+    cloud_cover_mid,
+    cloud_cover_high,
+    visibility,
+    temp_low,
+    temp_mid,
+    temp_high,
+    humidity_low,
+    humidity_mid,
+    humidity_high,
+    wind_speed_low,
+    wind_speed_mid,
+    wind_speed_high,
+  ];
+
+  // max values at 100
+  for (let value of normalized_data) {
+    normalized_data[normalized_data.indexOf(value)] = value > 100 ? 100 : value;
+    normalized_data[normalized_data.indexOf(value)] = value < 0 ? 0 : value;
+  }
+
+  console.log(normalized_data);
+
+  let data = {
+    AOD: [10, normalized_data[0]],
+    cloud_cover_low: [30, normalized_data[1]],
+    cloud_cover_mid: [30, normalized_data[2]],
+    cloud_cover_high: [30, normalized_data[3]],
+    visibility: [4, normalized_data[4]],
+    temp_low: [2, normalized_data[5]],
+    temp_mid: [3, normalized_data[6]],
+    temp_high: [7, normalized_data[7]],
+    humidity_low: [10, normalized_data[8]],
+    humidity_mid: [10, normalized_data[9]],
+    humidity_high: [10, normalized_data[10]],
+    wind_speed_low: [25, normalized_data[11]],
+    wind_speed_mid: [25, normalized_data[12]],
+    wind_speed_high: [25, normalized_data[13]],
+  };
+
+  // Add up the total weight
+  let total_weight = 0;
+  for (let [key, value] of Object.entries(data)) {
+    total_weight += value[0];
+  }
+
+  // calculate number based on weight percentage and value
+  let calculation = 0;
+  for (let [key, value] of Object.entries(data)) {
+    let w_percentage = value[0] / total_weight;
+
+    calculation += value[1] * w_percentage;
+  }
+  calculation = Math.round(calculation);
+
+  return calculation;
+}
+
+function getDate(day_increase) {
+  let date = new Date();
+  date.setDate(date.getDate() + parseInt(day_increase)); // increase day with relative to today
+
+  const full_date =
+    date.getFullYear() +
+    "-" +
+    (date.getMonth() + 1).toString().padStart(2, "0") +
+    "-" + // str(str(month+1).padstart)
+    date.getDate().toString().padStart(2, "0");
+
+  return full_date;
+}
+
+const Rating = (props) => {
+  const [loading, setLoading] = useState(true);
+
+  const [rawData, setRawData] = useState(null);
+  const [AOD, setAOD] = useState(null);
+  const [lat, setLat] = useState(null);
+  const [lon, setLon] = useState(null);
+  const [sunsetHour, setSunsetHour] = useState(null);
+
+  const [calculated, setCalculated] = useState(false);
+  const [calculation, setCalculation] = useState(0);
+
+  const [date, setDate] = useState(getDate(props.dayInc));
+
+  // ON MOUNT AND LOCATION UPDATE
+  useEffect(() => {
+    setLoading(true);
+
+    if (props.location) {
+      setLat(props.location.latitude);
+      setLon(props.location.longitude);
+      setSunsetHour(null);
+      setRawData(null);
+      setAOD(null);
+      setCalculated(null);
+    } else {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          setLat(position.coords.latitude);
+          setLon(position.coords.longitude);
+        });
+      } else {
+        console.log("couldn't get position");
+      }
+    }
+  }, [props.location]);
+
+  // ON MOUNT AND ON LAT/LON UPDATE
+  useEffect(() => {
+    if (lat && lon) {
+      // fetch all weather variables
+      fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,temperature_800hPa,temperature_600hPa,temperature_400hPa,relative_humidity_800hPa,relative_humidity_600hPa,relative_humidity_400hPa,windspeed_800hPa,windspeed_600hPa,windspeed_400hPa&daily=sunset&timezone=auto&start_date=${date}&end_date=${date}`
+      )
+        .then((res) => res.json())
+        .then((json) => {
+          console.log(
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,temperature_800hPa,temperature_600hPa,temperature_400hPa,relative_humidity_800hPa,relative_humidity_600hPa,relative_humidity_400hPa,windspeed_800hPa,windspeed_600hPa,windspeed_400hPa&daily=sunset&timezone=auto&start_date=${date}&end_date=${date}`
+          );
+          setRawData(json);
+          setSunsetHour(() => {
+            let hour = parseInt(json.daily.sunset[0].slice(11, 13));
+            let min = parseInt(json.daily.sunset[0].slice(14, 16));
+            return hour + Math.round(min / 60);
+          });
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+
+      // fetch aerosol_optical_depth
+      fetch(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=aerosol_optical_depth&timezone=auto&start_date=${date}&end_date=${date}`
+      )
+        .then((res) => res.json())
+        .then((json) => {
+          setAOD(json.hourly.aerosol_optical_depth);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
+  }, [lat, lon]);
+
+  useEffect(() => {
+    if (rawData != null && AOD != null && sunsetHour != null && !calculated) {
+      setCalculation(calculateRating(rawData, AOD, sunsetHour));
+      setCalculated(true);
+      setLoading(false);
+    }
+  }, [rawData, AOD, sunsetHour]);
+
+  return (
+    <div className="rating-div">
+      {loading ? (
+        <Loader className="rating-loader" color="rgb(186, 186, 200)" />
+      ) : (
+        <h1>{calculation}</h1>
+      )}
+    </div>
+  );
+};
+
+export default Rating;

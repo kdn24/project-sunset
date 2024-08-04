@@ -1,0 +1,38 @@
+.about-div {
+  background-color: rgb(71, 67, 79);
+  width: 85vw;
+  height: 68vh;
+  margin: 2rem auto;
+  padding: 0.5rem;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.about-div-content {
+  text-align: left;
+  display: inline-block;
+}
+
+.about-div-content div {
+  text-align: left;
+  display: flex;
+  align-items: center;
+}
+
+.clock-icon,
+.cloud-icon,
+.question-icon {
+  color: rgb(186, 186, 200);
+  margin: 0 1rem;
+}
+
+.clock-icon,
+.question-icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.cloud-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+}

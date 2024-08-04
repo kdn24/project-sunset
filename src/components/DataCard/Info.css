@@ -1,0 +1,126 @@
+.info-div h2 {
+  font-size: 4vw;
+  margin: 0;
+}
+
+.info-div {
+  display: flex;
+  justify-content: space-evenly;
+  width: 95%;
+  height: fit-content;
+  margin: 1.5rem 0;
+}
+
+.info-div div {
+  display: flex;
+  width: 20%;
+  height: 7rem;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  margin: 0.5rem 0.5rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+}
+
+.info-icon-clock {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0.25rem;
+  color: rgb(186, 186, 200);
+}
+
+.info-icon-cloud {
+  width: 3rem;
+  height: 3rem;
+  color: rgb(186, 186, 200);
+}
+
+.info-icon-question {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0.25rem;
+  color: rgb(186, 186, 200);
+}
+
+.info-loader {
+  margin: 0;
+  color: rgb(186, 186, 200);
+}
+
+@media (max-width: 700px) {
+  .info-div h2 {
+    font-size: 5vw;
+    margin: 0.25rem;
+  }
+
+  .info-div {
+    display: flex;
+    justify-content: space-evenly;
+    width: 15rem;
+    height: 3rem;
+    margin: 1.5rem 1rem;
+  }
+
+  .info-div div {
+    display: flex;
+    width: 20%;
+    height: fit-content;
+    flex-direction: column;
+    align-items: center;
+    margin: 0rem 0.5rem;
+    padding: 0.2rem;
+    border-radius: 10px;
+  }
+
+  .info-icon-clock {
+    width: 8vw;
+    height: 8vw;
+    margin: 0.25rem;
+    color: rgb(186, 186, 200);
+  }
+
+  .info-icon-cloud {
+    width: calc(8vw + 0.5rem);
+    height: calc(8vw + 0.5rem);
+    color: rgb(186, 186, 200);
+  }
+
+  .info-icon-question {
+    width: 8vw;
+    height: 8vw;
+    margin: 0.25rem;
+    color: rgb(186, 186, 200);
+  }
+
+  .info-loader {
+    margin: 0;
+    color: rgb(186, 186, 200);
+  }
+}
+
+@media (min-width: 850px) {
+  .info-div h2 {
+    font-size: 2rem;
+  }
+
+  .info-icon-clock {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: rgb(186, 186, 200);
+  }
+
+  .info-icon-cloud {
+    width: 3rem;
+    height: 3rem;
+    margin: 0.25rem;
+    color: rgb(186, 186, 200);
+  }
+
+  .info-icon-question {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0.25rem;
+    color: rgb(186, 186, 200);
+  }
+}

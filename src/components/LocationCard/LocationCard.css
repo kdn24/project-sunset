@@ -1,0 +1,26 @@
+.location-card {
+  width: 70vw;
+  height: 120px;
+  margin: 2rem auto;
+  border-radius: 25px;
+  display: flex;
+  justify-content: center;
+}
+
+.location-card button {
+  height: 3rem;
+  width: 3rem;
+  border-radius: 10px;
+  border: solid, rgb(124, 124, 132);
+  border-width: 0.3rem;
+  margin: 0.2rem;
+  background-color: rgb(186, 186, 200);
+  color: rgb(71, 67, 79);
+}
+
+.location-card button:hover {
+  border: solid, rgb(186, 186, 200);
+  border-width: 0.3rem;
+  background-color: rgb(216, 216, 238);
+  color: rgb(71, 67, 79);
+}
