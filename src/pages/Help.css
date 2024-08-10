@@ -42,3 +42,51 @@
   width: 3.5rem;
   height: 3.5rem;
 }
+
+@media (max-width: 700px) {
+  .help-div {
+    background-color: rgb(71, 67, 79);
+    width: 85vw;
+    height: 75vh;
+    margin: 2rem auto;
+    padding: 0.5rem;
+    border-radius: 15px;
+    text-align: center;
+  }
+
+  .help-div p {
+    font-size: 1.3rem;
+  }
+
+  .help-div-content {
+    display: flex;
+  }
+
+  .help-icon-div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .help-icon-div div {
+    text-align: left;
+    display: flex;
+  }
+
+  .clock-icon,
+  .cloud-icon,
+  .question-icon {
+    color: rgb(186, 186, 200);
+    margin: 0 1rem;
+  }
+
+  .clock-icon,
+  .question-icon {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .cloud-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}

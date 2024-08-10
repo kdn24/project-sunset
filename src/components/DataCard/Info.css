@@ -8,7 +8,7 @@
   justify-content: space-evenly;
   width: 95%;
   height: fit-content;
-  margin: 1.5rem 0;
+  margin: 1.5rem auto;
 }
 
 .info-div div {
