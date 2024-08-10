@@ -28,6 +28,8 @@ const InfoCpt = (props) => {
 
   const [date, setDate] = useState(getDate(props.dayInc));
 
+  const [certainty, setCertainty] = useState(props.certainty);
+
   // ON MOUNT AND LOCATION UPDATE
   useEffect(() => {
     setLoading(true);
@@ -83,6 +85,10 @@ const InfoCpt = (props) => {
     }
   }, [lat, lon]);
 
+  // ON MOUNT AND CERTAINTY UPDATE
+  useEffect(() => {
+    setCertainty(props.certainty);
+  }, [props.certainty]);
   return (
     <div className="info-div">
       <div>
@@ -106,7 +112,7 @@ const InfoCpt = (props) => {
         {loading ? (
           <Loader className="info-loader" color="rgb(186, 186, 200)" />
         ) : (
-          <h2>80%</h2>
+          <h2>{`${certainty}%`}</h2>
         )}
       </div>
     </div>

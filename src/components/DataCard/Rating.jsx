@@ -6,7 +6,7 @@ function toPercent(value, max) {
   return Math.round((value / max) * 100);
 }
 
-function calculateRating(rawData, AoD, sunsetHr) {
+function normalizeData(rawData, AoD, sunsetHr) {
   let AOD = Math.round((1 - Math.abs(0.2 - AoD[sunsetHr])) * 100);
 
   let cloud_cover_low = Math.round(
@@ -65,6 +65,26 @@ function calculateRating(rawData, AoD, sunsetHr) {
     wind_speed_high,
   ];
 
+  return normalized_data;
+}
+
+function calculateCertainty(normalized_data, rating) {
+  let certainty = 0;
+  let optimal_values = [1, 2, 3, 11, 12, 13];
+
+  for (let i = 0; i < normalized_data.length; i++) {
+    if (optimal_values.includes(i)) {
+      let diff = Math.abs(rating - normalized_data[i]);
+      if (diff < 30) {
+        certainty += 1;
+      }
+    }
+  }
+
+  return Math.round((certainty / 6) * 100);
+}
+
+function calculateRating(normalized_data) {
   // max values at 100
   for (let value of normalized_data) {
     normalized_data[normalized_data.indexOf(value)] = value > 100 ? 100 : value;
@@ -75,19 +95,19 @@ function calculateRating(rawData, AoD, sunsetHr) {
 
   let data = {
     AOD: [10, normalized_data[0]],
-    cloud_cover_low: [30, normalized_data[1]],
-    cloud_cover_mid: [30, normalized_data[2]],
-    cloud_cover_high: [30, normalized_data[3]],
+    cloud_cover_low: [25, normalized_data[1]],
+    cloud_cover_mid: [25, normalized_data[2]],
+    cloud_cover_high: [25, normalized_data[3]],
     visibility: [4, normalized_data[4]],
-    temp_low: [2, normalized_data[5]],
-    temp_mid: [3, normalized_data[6]],
-    temp_high: [7, normalized_data[7]],
-    humidity_low: [10, normalized_data[8]],
-    humidity_mid: [10, normalized_data[9]],
-    humidity_high: [10, normalized_data[10]],
-    wind_speed_low: [25, normalized_data[11]],
-    wind_speed_mid: [25, normalized_data[12]],
-    wind_speed_high: [25, normalized_data[13]],
+    temp_low: [5, normalized_data[5]],
+    temp_mid: [5, normalized_data[6]],
+    temp_high: [5, normalized_data[7]],
+    humidity_low: [15, normalized_data[8]],
+    humidity_mid: [15, normalized_data[9]],
+    humidity_high: [15, normalized_data[10]],
+    wind_speed_low: [40, normalized_data[11]],
+    wind_speed_mid: [40, normalized_data[12]],
+    wind_speed_high: [40, normalized_data[13]],
   };
 
   // Add up the total weight
@@ -104,6 +124,13 @@ function calculateRating(rawData, AoD, sunsetHr) {
     calculation += value[1] * w_percentage;
   }
   calculation = Math.round(calculation);
+
+  // exaggerate calculation
+  calculation = Math.round(((calculation - 15) / 70) * 100);
+
+  // max and min
+  calculation = calculation > 100 ? 100 : calculation;
+  calculation = calculation < 0 ? 0 : calculation;
 
   return calculation;
 }
@@ -135,6 +162,13 @@ const Rating = (props) => {
   const [calculation, setCalculation] = useState(0);
 
   const [date, setDate] = useState(getDate(props.dayInc));
+
+  const [certainty, setCertainty] = useState();
+
+  // ON MOUNT AND CERTAINTY UPDATE
+  useEffect(() => {
+    props.setCertainty(certainty);
+  }, [certainty]);
 
   // ON MOUNT AND LOCATION UPDATE
   useEffect(() => {
@@ -168,9 +202,6 @@ const Rating = (props) => {
       )
         .then((res) => res.json())
         .then((json) => {
-          console.log(
-            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,temperature_800hPa,temperature_600hPa,temperature_400hPa,relative_humidity_800hPa,relative_humidity_600hPa,relative_humidity_400hPa,windspeed_800hPa,windspeed_600hPa,windspeed_400hPa&daily=sunset&timezone=auto&start_date=${date}&end_date=${date}`
-          );
           setRawData(json);
           setSunsetHour(() => {
             let hour = parseInt(json.daily.sunset[0].slice(11, 13));
@@ -196,9 +227,12 @@ const Rating = (props) => {
     }
   }, [lat, lon]);
 
+  // ON MOUNT AND RAW DATA, AOD, AND SUNSET HOUR UPDATE
   useEffect(() => {
     if (rawData != null && AOD != null && sunsetHour != null && !calculated) {
-      setCalculation(calculateRating(rawData, AOD, sunsetHour));
+      let normalized_data = normalizeData(rawData, AOD, sunsetHour);
+      setCalculation(calculateRating(normalized_data));
+      setCertainty(calculateCertainty(normalized_data, calculation));
       setCalculated(true);
       setLoading(false);
     }

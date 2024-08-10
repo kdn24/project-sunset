@@ -1,8 +1,7 @@
-import React, { Component } from "react";
+import React, { useState } from "react";
 import RatingCpt from "./Rating";
 import InfoCpt from "./Info";
 import "./DataCard.css";
-import Loader from "../Loader/Loader"; // DELETE LATER BITCH ASS BITCH LATER BITCH ASS DELETE THIS BITCH
 
 function getDay(day_increase) {
   let ind_to_day = {
@@ -17,7 +16,7 @@ function getDay(day_increase) {
   let day_inc = parseInt(day_increase);
 
   let date = new Date();
-  date.setDate(date.getDate() + day_inc); // increase day with relative to today
+  date.setDate(date.getDate() + day_inc); // increase day relative to today
 
   let day = null;
 
@@ -33,13 +32,23 @@ function getDay(day_increase) {
 }
 
 function DataCard(props) {
+  const [certainty, setCertainty] = useState(null);
+
   return (
     <header className="data-card">
       <h2 className="day-disp">{getDay(props.dayInc)}</h2>
       <div className="data-card-data-div">
-        <RatingCpt dayInc={props.dayInc} location={props.location} />
+        <RatingCpt
+          dayInc={props.dayInc}
+          location={props.location}
+          setCertainty={setCertainty}
+        />
         <hr />
-        <InfoCpt dayInc={props.dayInc} location={props.location} />
+        <InfoCpt
+          dayInc={props.dayInc}
+          location={props.location}
+          certainty={certainty}
+        />
       </div>
     </header>
   );
