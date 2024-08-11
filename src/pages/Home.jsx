@@ -12,6 +12,18 @@ const Home = () => {
 
   return (
     <>
+      <p
+        style={{
+          color: "rgb(71, 67, 79)",
+          textAlign: "center",
+          width: "80%",
+          margin: "1rem auto",
+        }}
+      >
+        Predict better sunsets <br />
+        each <span style={{ color: "cadetblue" }}>rating</span> determines the
+        degree of beauty (1-100)
+      </p>
       <LocationCard onLocationChange={handleLocationChange} />
       <DataCardContainer location={location} />
     </>
