@@ -1,11 +1,48 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import Loader from "../Loader/Loader";
 import "./Rating.css";
+import { rawDataTodayContext } from "../../pages/Home";
 
 function toPercent(value, max) {
   return Math.round((value / max) * 100);
 }
 
+// Collects all needed weather variables into one library
+function getNeededData(rawData, AoD, sunsetHr) {
+  let AOD = AoD[sunsetHr];
+  let cloud_cover_low = rawData.hourly.cloud_cover_low[sunsetHr];
+  let cloud_cover_mid = rawData.hourly.cloud_cover_mid[sunsetHr];
+  let cloud_cover_high = rawData.hourly.cloud_cover_high[sunsetHr];
+  let temp_low = rawData.hourly.temperature_800hPa[sunsetHr];
+  let temp_mid = rawData.hourly.temperature_600hPa[sunsetHr];
+  let temp_high = rawData.hourly.temperature_400hPa[sunsetHr];
+  let humidity_low = rawData.hourly.relative_humidity_800hPa[sunsetHr];
+  let humidity_mid = rawData.hourly.relative_humidity_600hPa[sunsetHr];
+  let humidity_high = rawData.hourly.relative_humidity_400hPa[sunsetHr];
+  let wind_speed_low = rawData.hourly.windspeed_800hPa[sunsetHr];
+  let wind_speed_mid = rawData.hourly.windspeed_600hPa[sunsetHr];
+  let wind_speed_high = rawData.hourly.windspeed_400hPa[sunsetHr];
+
+  let all_data = {
+    AOD: AOD,
+    cloudCoverLow: cloud_cover_low,
+    cloudCoverMid: cloud_cover_mid,
+    cloudCoverHigh: cloud_cover_high,
+    tempLow: temp_low,
+    tempMid: temp_mid,
+    tempHigh: temp_high,
+    humidityLow: humidity_low,
+    humidityMid: humidity_mid,
+    humidityHigh: humidity_high,
+    windSpeedLow: wind_speed_low,
+    windSpeedMid: wind_speed_mid,
+    windSpeedHigh: wind_speed_high,
+  };
+
+  return all_data;
+}
+
+// Sets data on a scale from 1-100
 function normalizeData(rawData, AoD, sunsetHr) {
   let AOD = Math.round((1 - Math.abs(0.2 - AoD[sunsetHr])) * 100);
 
@@ -91,8 +128,6 @@ function calculateRating(normalized_data) {
     normalized_data[normalized_data.indexOf(value)] = value < 0 ? 0 : value;
   }
 
-  console.log(normalized_data);
-
   let data = {
     AOD: [10, normalized_data[0]],
     cloud_cover_low: [25, normalized_data[1]],
@@ -165,6 +200,8 @@ const Rating = (props) => {
 
   const [certainty, setCertainty] = useState();
 
+  const [rawDataToday, setRawDataToday] = useContext(rawDataTodayContext);
+
   // ON MOUNT AND CERTAINTY UPDATE
   useEffect(() => {
     props.setCertainty(certainty);
@@ -194,6 +231,7 @@ const Rating = (props) => {
   }, [props.location]);
 
   // ON MOUNT AND ON LAT/LON UPDATE
+  // fetch all weather variables
   useEffect(() => {
     if (lat && lon) {
       // fetch all weather variables
@@ -234,6 +272,11 @@ const Rating = (props) => {
       setCalculation(calculateRating(normalized_data));
       setCertainty(calculateCertainty(normalized_data, calculation));
       setCalculated(true);
+      let all_data = getNeededData(rawData, AOD, sunsetHour);
+      if (props.dayInc == 0) {
+        setRawDataToday(all_data);
+        console.log(all_data);
+      }
       setLoading(false);
     }
   }, [rawData, AOD, sunsetHour]);
