@@ -73,6 +73,13 @@
   color: rgb(71, 67, 79);
 }
 
+#rating-input-button:disabled {
+  border: solid rgb(78, 78, 78);
+  border-width: 0.3rem;
+  background-color: rgb(127, 127, 134);
+  color: rgb(61, 58, 68);
+}
+
 #rating-value-label {
   margin: 0 6px 0 0;
 }
